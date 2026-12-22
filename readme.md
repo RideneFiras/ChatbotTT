@@ -1,139 +1,50 @@
-# TT Assistant - AI-Powered Customer Service Chatbot
+# TT Assistant
 
-![Tunisie Telecom Logo](assets/workflow.png)
+A support chatbot that answers telecom questions in Tunisian dialect, Arabic, French and English, by text or voice. It works on the web and on Telegram.
 
-## Overview
+We built it in a team of four for a Tunisie Telecom challenge at the AI for CSR Hackathon, and finished 3rd.
 
-TT Assistant is an intelligent, multilingual customer service chatbot built for Tunisie Telecom. The project was developed during a hackathon focused on creating accessible digital solutions that align with Corporate Social Responsibility (CSR) values.
+![Web chat answering questions written in Tunisian and English](assets/web1.jpeg)
 
-The chatbot can understand and respond to customer inquiries in multiple languages (French, Arabic, English, and Tunisian dialect) through both text and voice interactions. It improves digital inclusion by removing language barriers and provides fast, reliable answers to common questions.
+## Why
 
-## Features
+Many people in Tunisia type the dialect in Latin letters ("kifech najm nechri puce"), mix in French and don't worry about spelling. Most bots can't follow. The challenge was about making customer service easier to reach, so this was the problem we picked.
 
-- 🌐 **Multilingual Support**: Understands French, Arabic, English, and Tunisian dialect
-- 🎤 **Voice Recognition**: Accepts voice input using Whisper AI model
-- 🔄 **Text Preprocessing**: Handles typos and unclear questions
-- 📱 **Multi-Platform**: Available through web interface and Telegram bot
-- 🤖 **AI-Powered**: Uses OpenAI models for natural language understanding
-- 🔍 **Knowledge Base**: Connected to a comprehensive FAQ database
+## How it works
 
-## Project Architecture
+![The n8n workflow, from web and Telegram inputs to the reply](assets/workflow.png)
 
-The system consists of:
+1. A message arrives from the web page or from Telegram. On the web, voice is first turned into text with Whisper.
+2. The first agent works out the language and rewrites the message as a clear question. It doesn't answer.
+3. The second agent looks for the answer in a [Google Sheet of questions and answers](https://docs.google.com/spreadsheets/d/1CYnQu4ZHmeurehy0tpQ-otsPIDXEkilOkRLFVQ7XviE/edit?gid=355261121#gid=355261121) and replies in the customer's language.
 
-1. **Frontend**: Responsive web interface built with HTML, CSS, and JavaScript
-2. **Backend**: FastAPI server that processes requests and communicates with the AI models
-3. **n8n Workflow**: Orchestrates the AI processing pipeline
-4. **AI Agents**: Two-stage processing (preprocessing and answering)
-5. **Knowledge Base**: Google Sheets-based FAQ database
+If the sheet has no answer, the bot says so and gives the support number.
 
-### Workflow Overview
+| Arabic on Telegram | French on Telegram |
+| --- | --- |
+| <img src="assets/telegram1.jpg" width="280" alt="Telegram chat in Arabic"> | <img src="assets/telegram2.jpg" width="280" alt="Telegram chat in French"> |
 
-![Workflow Diagram](assets/workflow.png)
+## Built with
 
-1. User input comes through web interface or Telegram
-2. First AI agent preprocesses the input and identifies the language
-3. Second AI agent finds the relevant answer from the knowledge base
-4. Response is sent back to the user in the same format and language
+n8n, OpenAI (gpt-4o-mini), Whisper, gTTS, FastAPI, Google Sheets, Telegram Bot API, plain HTML, CSS and JavaScript.
 
-## Demo
+## Run it
 
-### Web Interface
+You need Python 3.10 or newer, an n8n instance, an OpenAI key and Google Sheets access.
 
-![Web Interface 1](assets/web1.jpeg)
-![Web Interface 2](assets/web2.jpeg)
-
-### Telegram Bot
-
-![Telegram Bot 1](assets/telegram1.jpg)
-![Telegram Bot 2](assets/telegram2.jpg)
-
-## Knowledge Base
-
-Our FAQ database is available in this [Google Sheet](https://docs.google.com/spreadsheets/d/1CYnQu4ZHmeurehy0tpQ-otsPIDXEkilOkRLFVQ7XviE/edit?gid=355261121#gid=355261121)
-
-## Technologies Used
-
-- **Frontend**: HTML, CSS, JavaScript
-- **Backend**: 
-  - Python 3.10+
-  - FastAPI
-  - Whisper AI (voice recognition)
-  - gTTS (text-to-speech)
-- **AI Processing**: 
-  - n8n workflow engine
-  - OpenAI GPT models
-- **Data Storage**: Google Sheets
-- **Bot Platform**: Telegram Bot API
-
-## Installation and Setup
-
-### Prerequisites
-
-- Python 3.10 or higher
-- n8n installed and configured
-- OpenAI API key
-- Google Sheets API access
-
-### Backend Setup
-
-1. Clone the repository
 ```bash
-git clone https://github.com/RideneFiras/chatbottt.git
-cd chatbot-tt/backend
-```
-
-2. Create and activate a virtual environment
-```bash
+git clone https://github.com/RideneFiras/ChatbotTT.git
+cd ChatbotTT/backend
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-3. Install dependencies
-```bash
+source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+make start
 ```
 
-4. Start the FastAPI server
-```bash
-make start  # Runs: uvicorn app:app --reload
-```
-
-### n8n Workflow Setup
-
-1. Import the `workflow.json` file into your n8n instance
-2. Configure the necessary credentials:
-   - OpenAI API key
-   - Google Sheets access
-   - Telegram bot token (if using the Telegram integration)
-
-3. Activate the workflow
-
-### Environment Variables
-
-Create a `.env` file in the backend directory with the following variables:
-```
-N8N_URL=http://localhost:5678/webhook/n8n-chatbot
-OPENAI_API_KEY=your_openai_api_key
-```
-
-## Social Impact
-
-Dans une Tunisie en pleine transition numérique, l'accès équitable à l'information et aux services est un droit fondamental. Pourtant, de nombreux citoyens restent à la marge à cause de barrières linguistiques, géographiques ou culturelles.
-
-Notre réponse : Un chatbot intelligent, vocal et inclusif.
-
-Le développement de notre chatbot s'inscrit pleinement dans la vision d'un service public moderne, accessible et engagé. En facilitant la communication entre Tunisie Telecom et ses usagers, cet outil digital ne se limite pas à un simple support technique : il devient un levier puissant pour renforcer l'image inclusive, sociétale et citoyenne de l'entreprise.
+Then import `workflow.json` into n8n, add your OpenAI, Google Sheets and Telegram credentials, and activate it. The backend expects n8n at `http://localhost:5678/webhook/n8n-chatbot`. You can change that in `backend/app.py`.
 
 ## Team
 
-- FIRAS RIDENE
-- NOMO PHILIPPE ANDRE
-- LOUAI OUNI
-- WILFRIED BONE
+Firas Ridene, Nomo Philippe André, Louai Ouni and Wilfried Bone.
 
-Read more about our hackathon experience in this [LinkedIn post](https://www.linkedin.com/posts/firas-ridene_ai-hackathon-csr-activity-7333733843293614081-mq3R)
-
----
-
-*This project was created as part of a hackathon focused on AI solutions with CSR impact.*
+More about the hackathon in this [LinkedIn post](https://www.linkedin.com/posts/firas-ridene_ai-hackathon-csr-activity-7333733843293614081-mq3R).
